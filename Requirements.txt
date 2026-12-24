@@ -1,0 +1,15 @@
+
+# HQPE — Core Dependencies
+
+# Quantum computing and simulation
+qiskit>=1.0.0
+
+# API framework
+fastapi>=0.110.0
+uvicorn[standard]>=0.27.0
+
+# Data validation and API schemas
+pydantic>=2.6.0
+
+# CUDA-Q is experimental and is not included here.
+# Install it separately once its environment is validated.
