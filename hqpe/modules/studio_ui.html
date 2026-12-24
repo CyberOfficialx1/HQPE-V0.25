@@ -1,0 +1,426 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>HQPE v0.25 - Interactive Quantum Studio</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #0b0f19;
+    color: #e2e8f0;
+    padding: 28px 20px;
+    max-width: 920px;
+    margin: auto;
+}
+
+h1 {
+    color: #38bdf8;
+    margin: 0 0 4px;
+    font-size: 26px;
+}
+
+.sub {
+    color: #94a3b8;
+    margin-bottom: 18px;
+    font-size: 14px;
+}
+
+.card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 18px;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.gate-btn {
+    background: #0f172a;
+    color: #e2e8f0;
+    border: 2px solid #475569;
+    padding: 7px 13px;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: monospace;
+    font-size: 14px;
+}
+
+.gate-btn.active {
+    border-color: #38bdf8;
+    background: #0284c7;
+    color: white;
+}
+
+.action-btn {
+    background: #334155;
+    color: #e2e8f0;
+    border: none;
+    padding: 8px 13px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.action-btn:hover { background: #475569; }
+
+select {
+    background: #0f172a;
+    color: #e2e8f0;
+    border: 1px solid #38bdf8;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+select:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.preset-desc {
+    margin-top: 12px;
+    padding: 10px 14px;
+    background: #0f172a;
+    border-left: 3px solid #38bdf8;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #cbd5e1;
+}
+
+.wire-row {
+    display: flex;
+    align-items: center;
+    margin: 14px 0;
+}
+
+.q-label {
+    width: 55px;
+    font-family: monospace;
+    color: #38bdf8;
+    font-weight: bold;
+}
+
+.slots {
+    display: flex;
+    gap: 8px;
+    flex: 1;
+    background: linear-gradient(
+        transparent 48%,
+        #475569 49%,
+        #475569 51%,
+        transparent 52%
+    );
+    padding: 4px 8px;
+    overflow-x: auto;
+}
+
+.slot {
+    min-width: 48px;
+    height: 42px;
+    border: 1px dashed #475569;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-family: monospace;
+    font-weight: bold;
+    font-size: 13px;
+    background: #0f172a;
+}
+
+.slot:hover { border-color: #38bdf8; }
+
+.slot.H { background: #0284c7; border: none; color: white; }
+.slot.X { background: #7c3aed; border: none; color: white; }
+.slot.Y { background: #db2777; border: none; color: white; }
+.slot.Z { background: #d97706; border: none; color: white; }
+.slot.RX { background: #0d9488; border: none; color: white; }
+
+.slot.CX_CTRL {
+    background: #10b981;
+    border: none;
+    color: #052e16;
+    border-radius: 50%;
+}
+
+.slot.CX_TARG {
+    background: #10b981;
+    border: none;
+    color: white;
+}
+
+.bar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 9px 0;
+}
+
+.b-lbl {
+    font-family: monospace;
+    width: 70px;
+    color: #38bdf8;
+}
+
+.track {
+    flex: 1;
+    background: #0f172a;
+    height: 20px;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.fill {
+    background: linear-gradient(90deg, #38bdf8, #818cf8);
+    height: 100%;
+    transition: width 0.25s;
+}
+
+.b-val {
+    font-family: monospace;
+    width: 115px;
+    text-align: right;
+    font-size: 13px;
+}
+
+/* Backend configuration */
+
+.backend-panel {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 9px;
+    padding: 14px;
+    margin-top: 12px;
+}
+
+.backend-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.backend-label {
+    color: #38bdf8;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.backend-info {
+    color: #94a3b8;
+    font-size: 12px;
+    margin-top: 10px;
+    line-height: 1.6;
+}
+
+.backend-status {
+    font-family: monospace;
+    font-size: 12px;
+    margin-top: 10px;
+    overflow-wrap: anywhere;
+}
+
+.backend-status.success { color: #34d399; }
+.backend-status.warning { color: #fbbf24; }
+.backend-status.error { color: #f87171; }
+
+.execution-details {
+    background: #0f172a;
+    border-radius: 8px;
+    padding: 12px;
+    margin-top: 12px;
+    font-family: monospace;
+    font-size: 12px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+pre {
+    background: #0f172a;
+    padding: 14px;
+    border-radius: 8px;
+    color: #34d399;
+    font-size: 13px;
+    overflow-x: auto;
+    margin: 0;
+}
+
+#executionStatus {
+    color: #94a3b8;
+    font-size: 13px;
+    font-family: monospace;
+    margin-top: 12px;
+    overflow-wrap: anywhere;
+}
+</style>
+</head>
+
+<body>
+
+<h1>HQPE v0.25 - Interactive Quantum Studio</h1>
+
+<div class="sub">
+    Hybrid Quantum Processing Environment |
+    Modular backend execution system
+</div>
+
+<!-- CIRCUIT CONTROLS -->
+
+<div class="card">
+    <div class="toolbar">
+
+        <button class="gate-btn active"
+            onclick="pickGate('H', this)">[ H ]</button>
+
+        <button class="gate-btn"
+            onclick="pickGate('X', this)">[ X ]</button>
+
+        <button class="gate-btn"
+            onclick="pickGate('Y', this)">[ Y ]</button>
+
+        <button class="gate-btn"
+            onclick="pickGate('Z', this)">[ Z ]</button>
+
+        <button class="gate-btn"
+            onclick="pickGate('RX', this)">[ RX ]</button>
+
+        <button class="gate-btn"
+            onclick="pickGate('CX', this)">[ CNOT ]</button>
+
+        <select id="presetSelect" onchange="applyPreset()">
+            <option value="bell">Preset: Bell Pair</option>
+            <option value="ghz" selected>Preset: GHZ State</option>
+            <option value="teleport">Preset: Quantum Teleportation</option>
+            <option value="bird">Preset: Bird Cryptochrome</option>
+        </select>
+
+        <select id="qCount" onchange="resetGrid()">
+            <option value="2">2 Qubits</option>
+            <option value="3" selected>3 Qubits</option>
+            <option value="4">4 Qubits</option>
+        </select>
+
+        <button class="action-btn" onclick="resetGrid()">
+            Clear
+        </button>
+
+    </div>
+
+    <div class="preset-desc" id="presetInfo"></div>
+</div>
+
+<!-- CIRCUIT BOARD -->
+
+<div class="card">
+    <h3 style="margin-top:0;">
+        Click-to-Place Quantum Circuit Board
+    </h3>
+    <div id="board"></div>
+</div>
+
+<!-- BACKEND CONFIGURATION -->
+
+<div class="card">
+    <h3 style="margin-top:0;">Backend Configuration</h3>
+
+    <div class="backend-panel">
+        <div class="backend-row">
+            <label class="backend-label" for="backendSelect">
+                Execution Backend
+            </label>
+
+            <select id="backendSelect">
+                <option value="qiskit">Qiskit Statevector (CPU)</option>
+                <option value="cudaq">NVIDIA CUDA-Q</option>
+            </select>
+
+            <button class="action-btn" id="refreshBackends"
+                onclick="proLoadBackends()">
+                Refresh Backends
+            </button>
+        </div>
+
+        <div class="backend-info" id="backendInfo">
+            Checking available quantum backends...
+        </div>
+
+        <div class="backend-status" id="backendStatus">
+            Connecting to HQPE backend manager...
+        </div>
+    </div>
+</div>
+
+<!-- EXECUTION RESULTS -->
+
+<div class="card">
+    <h3 style="margin-top:0;">
+        Quantum Measurement Results
+    </h3>
+
+    <div class="toolbar">
+        <label for="proShots">Shots:</label>
+
+        <select id="proShots">
+            <option value="100">100</option>
+            <option value="500">500</option>
+            <option value="1000" selected>1000</option>
+            <option value="5000">5000</option>
+            <option value="10000">10000</option>
+        </select>
+
+        <button class="action-btn" onclick="proRender()">
+            Execute Circuit
+        </button>
+    </div>
+
+    <div id="executionStatus">
+        Waiting for Python execution...
+    </div>
+
+    <div class="execution-details" id="executionDetails">
+        Requested backend: Not executed yet<br>
+        Actual backend: Not executed yet<br>
+        Fallback: Not applicable
+    </div>
+
+    <div id="probs"></div>
+</div>
+
+<!-- GENERATED CODE -->
+
+<div class="card">
+    <h3 style="margin-top:0;">
+        Generated HQPE / Qiskit Code
+    </h3>
+
+    <pre id="codeOut"></pre>
+
+    <button class="action-btn"
+        style="margin-top:12px;"
+        onclick="proCopyCode()">
+        Copy Python Code
+    </button>
+</div>
+
+<script src="/hqpe/modules/studio.js"></script>
+<script src="/hqpe/modules/studio_pro.js"></script>
+
+</body>
+</html>
