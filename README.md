@@ -152,4 +152,4 @@ Personal educational use is permitted under the terms of that licence. Modificat
 
 See [LICENSE](LICENSE) for the complete terms.
 
-**Copyright (c) 2026 [Your Name or GitHub Username]. All Rights Reserved.**
+**Copyright (c) 2026 Jake Gras (CyberOfficialx1). All Rights Reserved.**
