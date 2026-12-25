@@ -150,6 +150,6 @@ The repository is publicly accessible, but access is subject to the restrictions
 
 Personal educational use is permitted under the terms of that licence. Modification, redistribution, commercial use, and other restricted activities require prior written permission from the Copyright Holder.
 
-See [LICENSE](LICENSE) for the complete terms.
+See [LICENSE](LICENSE.md) for the complete terms.
 
 **Copyright (c) 2026 Jake Gras (CyberOfficialx1). All Rights Reserved.**
