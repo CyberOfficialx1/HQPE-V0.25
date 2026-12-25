@@ -83,7 +83,7 @@ The Studio communicates with the HQPE execution API through a local server.
 Clone the repository:
 
 ```bash
-git clone YOUR_REPOSITORY_URL
+git clone https://github.com/CyberOfficialx1/HQPE-V0.25/tree/main
 cd hqpe-project
 ```
 
